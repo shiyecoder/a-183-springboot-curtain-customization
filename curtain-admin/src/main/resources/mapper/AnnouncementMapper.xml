@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.curtain.mapper.AnnouncementMapper">
+
+    <!-- 公告结果映射 -->
+    <resultMap id="AnnouncementResultMap" type="com.curtain.entity.Announcement">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="publisher_name" property="publisherName"/>
+    </resultMap>
+
+    <!-- 查询公告列表 -->
+    <select id="selectList" resultMap="AnnouncementResultMap">
+        SELECT a.*, u.nickname AS publisher_name
+        FROM announcement a
+        LEFT JOIN sys_user u ON a.publisher_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND a.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+    </select>
+
+    <!-- 根据ID查询公告 -->
+    <select id="selectById" resultMap="AnnouncementResultMap">
+        SELECT a.*, u.nickname AS publisher_name
+        FROM announcement a
+        LEFT JOIN sys_user u ON a.publisher_id = u.id
+        WHERE a.id = #{id}
+    </select>
+
+    <!-- 新增公告 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO announcement (title, content, publisher_id, status, create_time)
+        VALUES (#{title}, #{content}, #{publisherId}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新公告 -->
+    <update id="update">
+        UPDATE announcement
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除公告 -->
+    <delete id="deleteById">
+        DELETE FROM announcement WHERE id = #{id}
+    </delete>
+
+    <!-- 更新公告状态 -->
+    <update id="updateStatus">
+        UPDATE announcement SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+</mapper>

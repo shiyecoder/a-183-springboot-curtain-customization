@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.curtain.mapper.ProductMapper">
+
+    <!-- 产品结果映射（含分类名和材质名） -->
+    <resultMap id="ProductResultMap" type="com.curtain.entity.CurtainProduct">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="material_id" property="materialId"/>
+        <result column="description" property="description"/>
+        <result column="image" property="image"/>
+        <result column="base_price" property="basePrice"/>
+        <result column="min_width" property="minWidth"/>
+        <result column="max_width" property="maxWidth"/>
+        <result column="min_height" property="minHeight"/>
+        <result column="max_height" property="maxHeight"/>
+        <result column="style" property="style"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="material_name" property="materialName"/>
+    </resultMap>
+
+    <!-- 查询产品列表（关联分类和材质名称） -->
+    <select id="selectList" resultMap="ProductResultMap">
+        SELECT p.*, c.name AS category_name, m.name AS material_name
+        FROM curtain_product p
+        LEFT JOIN curtain_category c ON p.category_id = c.id
+        LEFT JOIN fabric_material m ON p.material_id = m.id
+        <where>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="categoryId != null">
+                AND p.category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                AND p.status = #{status}
+            </if>
+        </where>
+        ORDER BY p.create_time DESC
+    </select>
+
+    <!-- 根据ID查询产品 -->
+    <select id="selectById" resultMap="ProductResultMap">
+        SELECT p.*, c.name AS category_name, m.name AS material_name
+        FROM curtain_product p
+        LEFT JOIN curtain_category c ON p.category_id = c.id
+        LEFT JOIN fabric_material m ON p.material_id = m.id
+        WHERE p.id = #{id}
+    </select>
+
+    <!-- 新增产品 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO curtain_product (name, category_id, material_id, description, image, base_price,
+            min_width, max_width, min_height, max_height, style, status, create_time)
+        VALUES (#{name}, #{categoryId}, #{materialId}, #{description}, #{image}, #{basePrice},
+            #{minWidth}, #{maxWidth}, #{minHeight}, #{maxHeight}, #{style}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新产品 -->
+    <update id="update">
+        UPDATE curtain_product
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="materialId != null">material_id = #{materialId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="basePrice != null">base_price = #{basePrice},</if>
+            <if test="minWidth != null">min_width = #{minWidth},</if>
+            <if test="maxWidth != null">max_width = #{maxWidth},</if>
+            <if test="minHeight != null">min_height = #{minHeight},</if>
+            <if test="maxHeight != null">max_height = #{maxHeight},</if>
+            <if test="style != null">style = #{style},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除产品 -->
+    <delete id="deleteById">
+        DELETE FROM curtain_product WHERE id = #{id}
+    </delete>
+
+    <!-- 查询所有上架的产品 -->
+    <select id="selectAllEnabled" resultType="com.curtain.entity.CurtainProduct">
+        SELECT * FROM curtain_product WHERE status = 1 ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询产品销量TOP5 -->
+    <select id="selectTopSales" resultType="java.util.Map">
+        SELECT p.name, IFNULL(SUM(o.quantity), 0) AS sales
+        FROM curtain_product p
+        LEFT JOIN curtain_order o ON p.id = o.product_id AND o.status != 4
+        GROUP BY p.id, p.name
+        ORDER BY sales DESC
+        LIMIT 5
+    </select>
+
+    <!-- 查询产品总数 -->
+    <select id="selectCount" resultType="int">
+        SELECT COUNT(*) FROM curtain_product
+    </select>
+
+</mapper>

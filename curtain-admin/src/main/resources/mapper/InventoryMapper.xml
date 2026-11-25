@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.curtain.mapper.InventoryMapper">
+
+    <!-- 查询库存列表 -->
+    <select id="selectList" resultType="com.curtain.entity.Inventory">
+        SELECT * FROM inventory
+        <where>
+            <if test="itemName != null and itemName != ''">
+                AND item_name LIKE CONCAT('%', #{itemName}, '%')
+            </if>
+            <if test="itemType != null">
+                AND item_type = #{itemType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查询库存 -->
+    <select id="selectById" resultType="com.curtain.entity.Inventory">
+        SELECT * FROM inventory WHERE id = #{id}
+    </select>
+
+    <select id="selectByNameAndType" resultType="com.curtain.entity.Inventory">
+        SELECT * FROM inventory
+        WHERE item_name = #{itemName} AND item_type = #{itemType}
+        LIMIT 1
+    </select>
+
+    <!-- 新增库存 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO inventory (item_name, item_type, category, quantity, unit, min_stock, warehouse_location, status, create_time)
+        VALUES (#{itemName}, #{itemType}, #{category}, #{quantity}, #{unit}, #{minStock}, #{warehouseLocation}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新库存 -->
+    <update id="update">
+        UPDATE inventory
+        <set>
+            <if test="itemName != null">item_name = #{itemName},</if>
+            <if test="itemType != null">item_type = #{itemType},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="minStock != null">min_stock = #{minStock},</if>
+            <if test="warehouseLocation != null">warehouse_location = #{warehouseLocation},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateQuantity">
+        UPDATE inventory
+        SET quantity = #{quantity}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除库存 -->
+    <delete id="deleteById">
+        DELETE FROM inventory WHERE id = #{id}
+    </delete>
+
+    <!-- 查询库存预警列表（当前库存 <= 最低库存） -->
+    <select id="selectWarningList" resultType="java.util.Map">
+        SELECT item_name AS itemName, quantity, min_stock AS minStock,
+               unit, warehouse_location AS warehouseLocation
+        FROM inventory
+        WHERE quantity &lt;= min_stock AND status = 1
+        ORDER BY (quantity - min_stock)
+    </select>
+
+</mapper>

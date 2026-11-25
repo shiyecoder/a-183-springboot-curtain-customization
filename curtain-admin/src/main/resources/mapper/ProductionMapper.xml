@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.curtain.mapper.ProductionMapper">
+
+    <!-- 生产任务结果映射 -->
+    <resultMap id="TaskResultMap" type="com.curtain.entity.ProductionTask">
+        <id column="id" property="id"/>
+        <result column="task_no" property="taskNo"/>
+        <result column="order_id" property="orderId"/>
+        <result column="status" property="status"/>
+        <result column="assigned_to" property="assignedTo"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="quality_status" property="qualityStatus"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="order_no" property="orderNo"/>
+    </resultMap>
+
+    <!-- 查询生产任务列表 -->
+    <select id="selectList" resultMap="TaskResultMap">
+        SELECT t.*, o.order_no
+        FROM production_task t
+        LEFT JOIN curtain_order o ON t.order_id = o.id
+        <where>
+            <if test="taskNo != null and taskNo != ''">
+                AND t.task_no LIKE CONCAT('%', #{taskNo}, '%')
+            </if>
+            <if test="status != null">
+                AND t.status = #{status}
+            </if>
+            <if test="assignedTo != null and assignedTo != ''">
+                AND t.assigned_to LIKE CONCAT('%', #{assignedTo}, '%')
+            </if>
+        </where>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <!-- 根据ID查询生产任务 -->
+    <select id="selectById" resultMap="TaskResultMap">
+        SELECT t.*, o.order_no
+        FROM production_task t
+        LEFT JOIN curtain_order o ON t.order_id = o.id
+        WHERE t.id = #{id}
+    </select>
+
+    <select id="selectByOrderId" resultMap="TaskResultMap">
+        SELECT t.*, o.order_no
+        FROM production_task t
+        LEFT JOIN curtain_order o ON t.order_id = o.id
+        WHERE t.order_id = #{orderId}
+        LIMIT 1
+    </select>
+
+    <!-- 新增生产任务 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO production_task (task_no, order_id, status, assigned_to, start_time, end_time,
+            quality_status, remark, create_time)
+        VALUES (#{taskNo}, #{orderId}, #{status}, #{assignedTo}, #{startTime}, #{endTime},
+            #{qualityStatus}, #{remark}, NOW())
+    </insert>
+
+    <!-- 更新生产任务 -->
+    <update id="update">
+        UPDATE production_task
+        <set>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="assignedTo != null">assigned_to = #{assignedTo},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="qualityStatus != null">quality_status = #{qualityStatus},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除生产任务 -->
+    <delete id="deleteById">
+        DELETE FROM production_task WHERE id = #{id}
+    </delete>
+
+    <!-- 查询各状态任务数量 -->
+    <select id="selectStatusCount" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS count FROM production_task GROUP BY status
+    </select>
+
+</mapper>

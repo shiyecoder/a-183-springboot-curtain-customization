@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.curtain.mapper.WalletRecordMapper">
+
+    <resultMap id="WalletRecordResultMap" type="com.curtain.entity.WalletRecord">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="change_type" property="changeType"/>
+        <result column="amount" property="amount"/>
+        <result column="balance_after" property="balanceAfter"/>
+        <result column="related_order_no" property="relatedOrderNo"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectList" resultMap="WalletRecordResultMap">
+        SELECT *
+        FROM wallet_record
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="changeType != null">
+                AND change_type = #{changeType}
+            </if>
+        </where>
+        ORDER BY create_time DESC, id DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO wallet_record (user_id, change_type, amount, balance_after, related_order_no, remark, create_time)
+        VALUES (#{userId}, #{changeType}, #{amount}, #{balanceAfter}, #{relatedOrderNo}, #{remark}, NOW())
+    </insert>
+</mapper>

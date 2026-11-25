@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.curtain.mapper.MaterialMapper">
+
+    <!-- 查询材质列表 -->
+    <select id="selectList" resultType="com.curtain.entity.FabricMaterial">
+        SELECT * FROM fabric_material
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="texture != null and texture != ''">
+                AND texture = #{texture}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查询材质 -->
+    <select id="selectById" resultType="com.curtain.entity.FabricMaterial">
+        SELECT * FROM fabric_material WHERE id = #{id}
+    </select>
+
+    <!-- 新增材质 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fabric_material (name, description, price_per_meter, color, texture, stock_quantity, status, create_time)
+        VALUES (#{name}, #{description}, #{pricePerMeter}, #{color}, #{texture}, #{stockQuantity}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新材质 -->
+    <update id="update">
+        UPDATE fabric_material
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="pricePerMeter != null">price_per_meter = #{pricePerMeter},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="texture != null">texture = #{texture},</if>
+            <if test="stockQuantity != null">stock_quantity = #{stockQuantity},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStockQuantity">
+        UPDATE fabric_material
+        SET stock_quantity = #{stockQuantity}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除材质 -->
+    <delete id="deleteById">
+        DELETE FROM fabric_material WHERE id = #{id}
+    </delete>
+
+    <!-- 查询所有启用的材质 -->
+    <select id="selectAllEnabled" resultType="com.curtain.entity.FabricMaterial">
+        SELECT * FROM fabric_material WHERE status = 1 ORDER BY id
+    </select>
+
+</mapper>
